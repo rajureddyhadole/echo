@@ -12,6 +12,7 @@ class Reminder(models.Model):
     description = models.TextField(max_length=600, blank=True, null=True)
     remind_at = models.DateTimeField(db_index=True)
     is_notified = models.BooleanField(default=False)
+    attempts = models.PositiveSmallIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):

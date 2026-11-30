@@ -110,7 +110,7 @@ from celery.schedules import crontab
 CELERY_BEAT_SCHEDULE = {
     "check-due-reminders-every-5-minutes": {
         "task": "reminders.tasks.check_due_reminders",
-        "schedule": crontab(minute="*/5"),  # Runs every 5 minutes
+        "schedule": crontab(),  # Runs every minute
     },
 }
 

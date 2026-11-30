@@ -1,6 +1,7 @@
 import logging
 
 from celery import shared_task
+from django.db.models import F
 from django.utils import timezone
 
 from companion.telegram_utils import send_telegram_message
@@ -9,6 +10,8 @@ from .models import Reminder
 
 logger = logging.getLogger(__name__)
 
+MAX_ATTEMPTS = 5
+
 
 @shared_task
 def check_due_reminders():
@@ -16,6 +19,7 @@ def check_due_reminders():
     due_ids = Reminder.objects.filter(
         is_notified=False,
         remind_at__lte=now,
+        attempts__lt=MAX_ATTEMPTS,
         user__telegram__isnull=False,
     ).values_list("id", flat=True)
 
@@ -52,5 +56,7 @@ def send_telegram_reminder(reminder_id):
     if send_telegram_message(profile.chat_id, text):
         return f"Sent: {reminder.title}"
 
-    Reminder.objects.filter(id=reminder_id).update(is_notified=False)
+    Reminder.objects.filter(id=reminder_id).update(
+        is_notified=False, attempts=F("attempts") + 1
+    )
     return "Failed to send."
