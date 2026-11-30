@@ -103,7 +103,7 @@ def retrieve_memory_node(state: AgentState) -> AgentState:
             [m.get("memory", "") for m in memories.get("results", [])]
         )
     except Exception as e:
-        print("Error fetching memory: {e}")
+        print(f"Error fetching memory: {e}")
         context_str = ""
 
     state["context"] = context_str
@@ -143,29 +143,6 @@ def call_llm_node(state: AgentState) -> AgentState:
         "messages": [response],
         "reply": response.content if response.content else "Processing tool...",
     }
-
-
-# def add_memory_node(state: AgentState) -> AgentState:
-#     user_id = state["user_id"]
-#     user_content = next(
-#         m.content for m in reversed(state["messages"]) if isinstance(m, HumanMessage)
-#     )
-#     ai_reply = state["reply"]
-
-#     print("Storing conversation turn into Mem0...")
-
-#     message_to_store = [
-#         {"role": "user", "content": user_content},
-#         {"role": "assistant", "content": ai_reply},
-#     ]
-
-#     try:
-#         mem0_client.add(message_to_store, user_id=user_id)
-#         return state
-#     except Exception as e:
-#         print(f"Error storing memory: {e}")
-
-#     return state
 
 
 def save_memory(user_id, user_message, ai_reply):
